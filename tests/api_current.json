@@ -1,0 +1,21 @@
+{
+    "project": "tests",
+    "models": {
+        "CustomerResponse": [
+            "customer_name",
+            "email"
+        ]
+    },
+    "endpoints": {
+        "GET /customers": {
+            "method": "GET",
+            "path": "/customers",
+            "function": "get_customers",
+            "response_model": "CustomerResponse",
+            "response_fields": [
+                "customer_name",
+                "email"
+            ]
+        }
+    }
+}
