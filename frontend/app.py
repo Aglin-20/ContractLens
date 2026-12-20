@@ -118,10 +118,15 @@ if uploaded_file:
                         current_snapshot
                     )
 
+                
                 # Store results.
                 report = {
                     "scan": scan_results,
                     "dependencies": dependency_results,
+                    "dependency_graph": {
+                        "nodes": list(graph.nodes),
+                        "edges": list(graph.edges)
+                    },
                     "contract_snapshot": current_snapshot,
                     "findings": findings
                 }
@@ -188,6 +193,33 @@ if "report" in st.session_state:
     st.subheader("Dependency Report")
 
     st.json(dependencies)
+    st.subheader("Dependency Graph")
+
+    graph_data = report["dependency_graph"]
+    nodes = graph_data["nodes"]
+    edges = graph_data["edges"]
+
+    if nodes:
+        dot_lines = ["digraph ContractLens {"]
+        dot_lines.append('    rankdir="LR";')
+        dot_lines.append(
+            '    node [shape=box, style="rounded,filled", fillcolor="#E8F0FE"];'
+        )
+
+        for node in nodes:
+            safe_node = node.replace("\\", "\\\\").replace('"', '\\"')
+            dot_lines.append(f'    "{safe_node}";')
+
+        for source, target in edges:
+            safe_source = source.replace("\\", "\\\\").replace('"', '\\"')
+            safe_target = target.replace("\\", "\\\\").replace('"', '\\"')
+            dot_lines.append(f'    "{safe_source}" -> "{safe_target}";')
+
+        dot_lines.append("}")
+
+        st.graphviz_chart("\n".join(dot_lines))
+    else:
+        st.info("No Python modules found to visualize.")
 
     st.subheader("Complete Analysis Report")
 
